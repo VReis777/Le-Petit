@@ -1,0 +1,16 @@
+# deps & build
+node_modules/
+dist/
+target/
+*.class
+
+# backend data (H2 local)
+api/data/
+
+# material de origem (imagens já copiadas para web/public/img)
+WhatsApp*/
+*.zip
+
+# env / secrets
+.env
+*.local

@@ -1,0 +1,71 @@
+package com.lepetit.api.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "orders")
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class Order {
+
+    public enum Status { RECEBIDO, SINAL_CONFIRMADO, EM_PRODUCAO, PRONTO_RETIRADA, ENTREGUE, CANCELADO }
+    public enum PaymentMethod { PIX, CARTAO, DINHEIRO, COMBINADO }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String code;
+
+    // dados do cliente
+    private String customerName;
+    private String customerEmail;
+    private String customerPhone;
+    private String cep;
+    private String address;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentMethod paymentMethod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Status status;
+
+    @Column(nullable = false)
+    private Double total;
+
+    @Column(nullable = false)
+    private Double shipping;
+
+    private String trackingCode;
+
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "order_items", joinColumns = @JoinColumn(name = "order_id"))
+    @Builder.Default
+    private List<OrderItem> items = new ArrayList<>();
+
+    @PrePersist
+    void prePersist() {
+        if (createdAt == null) createdAt = Instant.now();
+        if (status == null) status = Status.RECEBIDO;
+    }
+
+    @Embeddable
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+    public static class OrderItem {
+        private String productId;
+        private String productName;
+        private Integer qty;
+        private Double unitPrice;
+        private String note;
+    }
+}

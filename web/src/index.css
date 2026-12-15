@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta Le Petit — vinho, dourado e creme (Natal) */
+  --color-cream: #fbf6ec;
+  --color-cream-dark: #f3ead8;
+  --color-ink: #2b1218;
+  --color-blue: #a33346;
+  --color-blue-deep: #471320;
+  --color-blue-soft: #f6e3e6;
+  --color-gold: #c9a227;
+  --color-gold-soft: #f0e2b6;
+  --color-gold-deep: #8f6d10;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+}
