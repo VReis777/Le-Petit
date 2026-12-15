@@ -381,7 +381,8 @@ export default function AdminOrders() {
                 type="text"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="senh@123"
+                placeholder="6 a 12 caracteres"
+                maxLength={12}
                 className="mt-1 w-full rounded-xl border border-ink/15 bg-cream px-3 py-2 text-sm"
               />
             </label>

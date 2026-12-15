@@ -55,8 +55,8 @@ public class AdminController {
         }
         String password = (req.password() == null || req.password().isBlank())
                 ? "senh@123" : req.password();
-        if (password.length() < 6) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha deve ter ao menos 6 caracteres");
+        if (password.length() < 6 || password.length() > 12) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha deve ter entre 6 e 12 caracteres");
         }
         User.Role role;
         try {

@@ -6,10 +6,11 @@ interface Props {
   placeholder?: string
   required?: boolean
   minLength?: number
+  maxLength?: number
   className?: string
 }
 
-export default function PasswordInput({ value, onChange, placeholder, required, minLength, className }: Props) {
+export default function PasswordInput({ value, onChange, placeholder, required, minLength, maxLength, className }: Props) {
   const [show, setShow] = useState(false)
   return (
     <div className="relative">
@@ -17,6 +18,7 @@ export default function PasswordInput({ value, onChange, placeholder, required, 
         type={show ? 'text' : 'password'}
         required={required}
         minLength={minLength}
+        maxLength={maxLength}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
