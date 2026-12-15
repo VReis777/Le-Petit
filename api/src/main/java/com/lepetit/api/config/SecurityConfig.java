@@ -31,6 +31,8 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // API stateless com JWT; sem cookies de sessão
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // preflight CORS nunca leva token — precisa passar sempre
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 // público
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/*").permitAll()

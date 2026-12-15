@@ -161,7 +161,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
             <button className="rounded-full bg-blue-deep px-4 py-1.5 text-sm font-semibold text-cream">
               {user.role === 'ADMIN' ? '⚙ Painel' : 'Olá!'}
             </button>
-            <div className="invisible absolute right-0 top-full mt-1 w-44 rounded-xl border border-ink/10 bg-white py-1 shadow-lg group-hover:visible">
+            <div className="invisible absolute right-0 top-full w-44 rounded-xl border border-ink/10 bg-white py-1 shadow-lg group-hover:visible">
               {user.role === 'ADMIN' && (
                 <>
                   <Link to="/admin" className="block px-4 py-2 text-sm hover:bg-cream">Painel admin</Link>

@@ -251,12 +251,12 @@ export default function AdminOrders() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {STATUS_FLOW.map((s) => (
             <div key={s} className="rounded-2xl border border-ink/10 bg-white p-5 text-center">
-              <p className="text-sm text-ink/50">{STATUS_LABEL[s]}</p>
+              <p className="text-sm font-semibold text-ink/70">{STATUS_LABEL[s]}</p>
               <p className="mt-1 font-display text-4xl font-bold text-blue-deep">{counts[s] ?? 0}</p>
             </div>
           ))}
           <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center">
-            <p className="text-sm text-red-600">Cancelado</p>
+            <p className="text-sm font-semibold text-red-600">Cancelado</p>
             <p className="mt-1 font-display text-4xl font-bold text-red-600">{counts.CANCELADO ?? 0}</p>
           </div>
         </div>
@@ -266,7 +266,7 @@ export default function AdminOrders() {
       {tab === 'visitas' && (
         <div className="mt-6 space-y-6">
           <div className="rounded-2xl border border-ink/10 bg-white p-6 text-center">
-            <p className="text-sm text-ink/50">Total de visitas registradas</p>
+            <p className="text-sm font-semibold text-ink/70">Total de visitas registradas</p>
             <p className="mt-1 font-display text-5xl font-bold text-blue-deep">{visits?.total ?? '—'}</p>
           </div>
           {visits && visits.byDay.length > 0 && (
