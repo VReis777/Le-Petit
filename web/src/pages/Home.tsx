@@ -86,7 +86,7 @@ export default function Home() {
           src="/img/logo-dourado.png"
           alt=""
           aria-hidden
-          className="pointer-events-none absolute -right-16 top-1/2 h-[130%] w-auto -translate-y-1/2 rotate-6 object-contain opacity-[0.07]"
+          className="pointer-events-none absolute -right-10 top-1/2 h-[55%] w-auto -translate-y-1/2 rotate-6 object-contain opacity-[0.06]"
         />
         <div className="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-4 py-24 md:py-32">

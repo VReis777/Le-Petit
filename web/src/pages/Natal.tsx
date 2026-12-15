@@ -43,7 +43,7 @@ export default function Natal() {
           src="/img/logo-dourado.png"
           alt=""
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[160%] w-auto -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.06]"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[55%] w-auto -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.05]"
         />
         <div className="relative mx-auto max-w-6xl px-4 py-14 text-center">
           <img src="/img/logo-dourado.png" alt="Le Petit" className="mx-auto h-20 w-20 rounded-2xl bg-white object-contain p-2 shadow-lg" />

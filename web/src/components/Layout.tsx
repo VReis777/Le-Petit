@@ -59,9 +59,9 @@ function SidebarLink({ to, label, children }: { to: string; label: string; child
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 bg-ink/60 lg:hidden" onClick={onClose} />}
+      {open && <div className="fixed inset-0 z-40 bg-ink/60" onClick={onClose} />}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-blue-deep text-cream transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-blue-deep text-cream transition-transform ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -104,12 +104,12 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink/10 bg-cream/90 px-4 backdrop-blur lg:px-8">
       <div className="flex items-center gap-3">
-        <button onClick={onMenu} className="rounded-lg p-2 hover:bg-ink/5 lg:hidden" aria-label="Menu">
+        <button onClick={onMenu} className="rounded-lg p-2 hover:bg-ink/5" aria-label="Menu">
           <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold text-blue-deep lg:hidden">
+        <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold text-blue-deep">
           <img src="/img/logo-dourado.png" alt="Le Petit" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
           Le Petit
         </Link>
@@ -161,7 +161,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen bg-cream">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMenuOpen(true)} />
         <main className="flex-1">
           <Outlet />
