@@ -13,6 +13,10 @@ export interface Product {
   quoteOnly?: boolean
   /** Último dia para encomendar (YYYY-MM-DD). Natal = 22/12; empadão = 21/12. */
   orderDeadline?: string
+  /** null/undefined = sem limite de estoque. */
+  stock?: number | null
+  /** false = escondido do site (admin). */
+  active?: boolean
 }
 
 /** Data limite de encomenda do produto (Natal tem prazo padrão de 22/12). */

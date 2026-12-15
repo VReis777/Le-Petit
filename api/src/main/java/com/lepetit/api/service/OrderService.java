@@ -36,10 +36,18 @@ public class OrderService {
 
         List<Order.OrderItem> items = req.items().stream().map(ir -> {
             Product p = productService.findById(ir.productId());
+            int qty = ir.qty() == null ? 1 : ir.qty();
+            if (p.getStock() != null) {
+                if (p.getStock() < qty) {
+                    throw new IllegalArgumentException(
+                            "Estoque insuficiente para " + p.getName() + " (restam " + p.getStock() + ")");
+                }
+                p.setStock(p.getStock() - qty);
+            }
             return Order.OrderItem.builder()
                     .productId(p.getId())
                     .productName(p.getName())
-                    .qty(ir.qty() == null ? 1 : ir.qty())
+                    .qty(qty)
                     .unitPrice(p.getPriceFrom())
                     .note(ir.note())
                     .build();

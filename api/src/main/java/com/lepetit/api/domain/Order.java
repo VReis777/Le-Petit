@@ -45,6 +45,14 @@ public class Order {
 
     private String trackingCode;
 
+    /** Sinal de 50% confirmado pela Flávia. */
+    @Builder.Default
+    private boolean sinalPaid = false;
+
+    /** Pedido pago integralmente. */
+    @Builder.Default
+    private boolean paidInFull = false;
+
     /** Prioridade manual definida pelo admin (0 = normal). */
     @Builder.Default
     private Integer priority = 0;

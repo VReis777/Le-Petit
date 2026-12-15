@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { CartProvider } from './store/CartContext'
 import { AuthProvider } from './store/AuthContext'
+import { CatalogProvider } from './lib/catalog'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Natal from './pages/Natal'
@@ -12,6 +13,7 @@ import Pedidos from './pages/Pedidos'
 import Login from './pages/Login'
 import TrocarSenha from './pages/TrocarSenha'
 import Admin from './pages/Admin'
+import AdminCatalog from './pages/AdminCatalog'
 
 function NotFound() {
   return (
@@ -27,11 +29,13 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
+          <CatalogProvider>
           <Routes>
             <Route element={<Layout />}>
               <Route path="/" element={<Home />} />
               <Route path="/natal" element={<Natal />} />
               <Route path="/natal/:subcategory" element={<Natal />} />
+              <Route path="/:category/:subcategory" element={<Categoria />} />
               <Route path="/:category" element={<Categoria />} />
               <Route path="/produto/:id" element={<Produto />} />
               <Route path="/checkout" element={<Checkout />} />
@@ -40,9 +44,11 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/trocar-senha" element={<TrocarSenha />} />
               <Route path="/admin" element={<Admin />} />
+              <Route path="/admin/catalogo" element={<AdminCatalog />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
+          </CatalogProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

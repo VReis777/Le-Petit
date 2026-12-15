@@ -30,4 +30,19 @@ public class Product {
 
     @Column(name = "is_quote_only")
     private boolean quoteOnly;
+
+    private String subcategory;
+
+    private String image;
+
+    /** Visível no site quando true. */
+    @Builder.Default
+    private boolean active = true;
+
+    /** null = sem limite de estoque. */
+    private Integer stock;
+
+    /** Último dia para encomendar (yyyy-MM-dd); null = sem prazo. */
+    @Column(name = "order_deadline")
+    private String orderDeadline;
 }

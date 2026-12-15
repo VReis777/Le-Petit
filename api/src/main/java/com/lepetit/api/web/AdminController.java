@@ -1,9 +1,11 @@
 package com.lepetit.api.web;
 
 import com.lepetit.api.domain.Order;
+import com.lepetit.api.domain.Product;
 import com.lepetit.api.domain.User;
 import com.lepetit.api.repository.OrderRepository;
 import com.lepetit.api.repository.UserRepository;
+import com.lepetit.api.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -24,8 +26,9 @@ public class AdminController {
     private final OrderRepository orders;
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final ProductService productService;
 
-    public record OrderPatch(String status, String trackingCode) {}
+    public record OrderPatch(String status, String trackingCode, Boolean sinalPaid, Boolean paidInFull) {}
 
     // ---------- Usuários (admin cadastra e-mail da Flávia etc.) ----------
 
@@ -146,7 +149,42 @@ public class AdminController {
                 .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado: " + code));
         if (patch.status() != null) o.setStatus(Order.Status.valueOf(patch.status().toUpperCase()));
         if (patch.trackingCode() != null) o.setTrackingCode(patch.trackingCode());
+        if (patch.sinalPaid() != null) o.setSinalPaid(patch.sinalPaid());
+        if (patch.paidInFull() != null) o.setPaidInFull(patch.paidInFull());
         return orders.save(o);
+    }
+
+    @DeleteMapping("/orders/{code}")
+    public Map<String, String> deleteOrder(@PathVariable String code) {
+        Order o = orders.findByCode(code)
+                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado: " + code));
+        orders.delete(o);
+        return Map.of("status", "ok");
+    }
+
+    // ---------- Catálogo (produtos/abas) ----------
+
+    @GetMapping("/products")
+    public List<Product> listProducts() {
+        return productService.findAll();
+    }
+
+    @PostMapping("/products")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Product createProduct(@RequestBody Product p) {
+        return productService.save(p);
+    }
+
+    @PutMapping("/products/{id}")
+    public Product updateProduct(@PathVariable String id, @RequestBody Product p) {
+        p.setId(id);
+        return productService.save(p);
+    }
+
+    @DeleteMapping("/products/{id}")
+    public Map<String, String> deleteProduct(@PathVariable String id) {
+        productService.delete(id);
+        return Map.of("status", "ok");
     }
 
     private Map<String, Object> orderSummary(Order o) {

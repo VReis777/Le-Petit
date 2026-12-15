@@ -16,7 +16,7 @@ public class ProductController {
 
     @GetMapping
     public List<Product> all() {
-        return service.findAll();
+        return service.findActive();
     }
 
     @GetMapping("/{id}")

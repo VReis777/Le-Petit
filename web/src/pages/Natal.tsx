@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { productsByCategory, productsBySubcategory } from '../data/products'
+import { useCatalog } from '../lib/catalog'
 import { orderLink } from '../data/site'
 import ProductCard from '../components/ProductCard'
 
@@ -25,8 +25,19 @@ const SUBS = [
 export default function Natal() {
   const { subcategory } = useParams<{ subcategory?: string }>()
   const [lightbox, setLightbox] = useState<number | null>(null)
+  const { categories, productsByCategory, productsBySubcategory } = useCatalog()
 
-  const active = SUBS.find((s) => s.id === subcategory)
+  const natalCat = categories.find((c) => c.slug === 'natal')
+  // sub-abas do Natal: as que existem no catálogo, na ordem conhecida
+  const subs = (natalCat?.subcategories ?? [])
+    .map((s) => ({ id: s.slug, label: s.label }))
+    .sort((a, b) => {
+      const ia = SUBS.findIndex((x) => x.id === a.id)
+      const ib = SUBS.findIndex((x) => x.id === b.id)
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
+    })
+
+  const active = subs.find((s) => s.id === subcategory)
   const items = subcategory ? productsBySubcategory('natal', subcategory) : productsByCategory('natal')
 
   const days = Math.max(
@@ -103,7 +114,7 @@ export default function Natal() {
           >
             Todos
           </Link>
-          {SUBS.map((s) => (
+          {subs.map((s) => (
             <Link
               key={s.id}
               to={`/natal/${s.id}`}

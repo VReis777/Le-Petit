@@ -1,11 +1,39 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { menu, store } from '../data/site'
+import { store } from '../data/site'
+import { useCatalog, type CatalogCategory } from '../lib/catalog'
 import { useAuth } from '../store/AuthContext'
 import { useCart } from '../store/CartContext'
 import CartDrawer from './CartDrawer'
 import ChatWidget from './ChatWidget'
 import Footer from './Footer'
+
+interface MenuEntry {
+  label: string
+  to: string
+  children?: { label: string; to: string }[]
+}
+
+/** Menu lateral dinâmico: categorias vêm do catálogo (admin gerencia). */
+function buildMenu(categories: CatalogCategory[]): MenuEntry[] {
+  const catEntries: MenuEntry[] = categories.map((c) => ({
+    label: c.label,
+    to: c.slug === 'natal' ? '/natal' : `/${c.slug}`,
+    children:
+      c.subcategories.length > 0
+        ? c.subcategories.map((s) => ({
+            label: s.label,
+            to: c.slug === 'natal' ? `/natal/${s.slug}` : `/${c.slug}/${s.slug}`,
+          }))
+        : undefined,
+  }))
+  return [
+    { label: 'Início', to: '/' },
+    ...catEntries,
+    { label: 'Como encomendar', to: '/como-encomendar' },
+    { label: 'Meus pedidos', to: '/pedidos' },
+  ]
+}
 
 function SidebarLink({ to, label, children }: { to: string; label: string; children?: { label: string; to: string }[] }) {
   const [open, setOpen] = useState(false)
@@ -56,7 +84,7 @@ function SidebarLink({ to, label, children }: { to: string; label: string; child
   )
 }
 
-function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+function Sidebar({ open, onClose, menu }: { open: boolean; onClose: () => void; menu: MenuEntry[] }) {
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-ink/60" onClick={onClose} />}
@@ -135,7 +163,11 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
             </button>
             <div className="invisible absolute right-0 top-full mt-1 w-44 rounded-xl border border-ink/10 bg-white py-1 shadow-lg group-hover:visible">
               {user.role === 'ADMIN' && (
-                <Link to="/admin" className="block px-4 py-2 text-sm hover:bg-cream">Painel admin</Link>
+                <>
+                  <Link to="/admin" className="block px-4 py-2 text-sm hover:bg-cream">Painel admin</Link>
+                  <Link to="/pedidos" className="block px-4 py-2 text-sm hover:bg-cream">Pedidos</Link>
+                  <Link to="/admin/catalogo" className="block px-4 py-2 text-sm hover:bg-cream">Catálogo</Link>
+                </>
               )}
               <Link to="/pedidos" className="block px-4 py-2 text-sm hover:bg-cream">Meus pedidos</Link>
               <button onClick={logout} className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-cream">
@@ -159,6 +191,8 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const { categories } = useCatalog()
+  const menu = buildMenu(categories)
 
   // registra visita por página (1x/dia por IP no backend)
   useEffect(() => {
@@ -171,7 +205,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen bg-cream">
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} menu={menu} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMenuOpen(true)} />
         <main className="flex-1">
