@@ -6,9 +6,8 @@ import ProductCard from '../components/ProductCard'
 
 const DEADLINE = new Date('2026-12-22T23:59:59-03:00')
 
-/** As 6 imagens do cardápio de Natal, na ordem enviada: logo + 5 fotos. */
+/** As 5 imagens do cardápio de Natal. */
 const GALLERY = [
-  { src: '/img/logo-dourado.png', alt: 'Logo Le Petit' },
   { src: '/img/natal-1.jpg', alt: 'Bolo de decoração natalina — 10 fatias, R$130' },
   { src: '/img/natal-2.jpg', alt: 'Mini banoffee e mini tortinha de limão R$6, cake donut R$4, caixas presenteáveis' },
   { src: '/img/natal-3.jpg', alt: 'Chocotones de Natal — a partir de R$70, 5 sabores' },
@@ -64,7 +63,7 @@ export default function Natal() {
         </div>
       </section>
 
-      {/* Galeria — as 6 imagens do cardápio */}
+      {/* Galeria — as 5 imagens do cardápio */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="mb-2 text-center font-display text-3xl font-bold text-blue-deep">
           Cardápio de Natal
@@ -72,7 +71,7 @@ export default function Natal() {
         <p className="mb-8 text-center text-sm text-ink/60">
           Toque em uma imagem para ampliar. Todos os valores e regras estão nos detalhes de cada produto.
         </p>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {GALLERY.map((g, i) => (
             <button
               key={g.src}
