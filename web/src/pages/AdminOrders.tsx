@@ -24,6 +24,8 @@ interface AdminOrder {
   shipping: number
   trackingCode: string | null
   priority: number
+  sinalPaid: boolean
+  paidInFull: boolean
   createdAt: string
   items: AdminOrderItem[]
 }
@@ -64,8 +66,19 @@ export default function AdminOrders() {
     api<Visits>('/api/stats/visits').then(setVisits).catch(() => {})
   }, [])
 
-  const setStatus = async (code: string, status: string) => {
-    await api(`/api/admin/orders/${code}/status`, { method: 'PATCH', body: JSON.stringify({ status }) })
+  const patchOrder = async (code: string, body: Record<string, unknown>) => {
+    await api(`/api/admin/orders/${code}/status`, { method: 'PATCH', body: JSON.stringify(body) })
+    load()
+  }
+
+  const setStatus = (code: string, status: string) => patchOrder(code, { status })
+
+  const togglePay = (o: AdminOrder, field: 'sinalPaid' | 'paidInFull') =>
+    patchOrder(o.code, { [field]: !o[field] })
+
+  const deleteOrder = async (o: AdminOrder) => {
+    if (!window.confirm(`Excluir o pedido ${o.code} de ${o.customerName}?`)) return
+    await api(`/api/admin/orders/${o.code}`, { method: 'DELETE' })
     load()
   }
 
@@ -141,7 +154,26 @@ export default function AdminOrders() {
                   )}
                   <span className="text-xs text-ink/50">{fmtDate(o.createdAt)}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Pagamento: sinal 50% e total */}
+                  <button
+                    onClick={() => togglePay(o, 'sinalPaid')}
+                    title="Marcar sinal de 50% como pago"
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                      o.sinalPaid ? 'bg-green-500 text-white' : 'bg-ink/10 text-ink/50 hover:bg-green-100'
+                    }`}
+                  >
+                    {o.sinalPaid ? '✓ Sinal' : 'Sinal'}
+                  </button>
+                  <button
+                    onClick={() => togglePay(o, 'paidInFull')}
+                    title="Marcar pedido como totalmente pago"
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                      o.paidInFull ? 'bg-blue-600 text-white' : 'bg-ink/10 text-ink/50 hover:bg-blue-100'
+                    }`}
+                  >
+                    {o.paidInFull ? '✓ Total' : 'Total'}
+                  </button>
                   <select
                     value={o.status}
                     onChange={(e) => setStatus(o.code, e.target.value)}
@@ -182,18 +214,31 @@ export default function AdminOrders() {
                   ))}
                 </ul>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-3">
-                  <p className="font-bold text-blue-deep">Total: {brl(o.total)}</p>
-                  <button
-                    onClick={() => setPriority(o)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
-                      (o.priority ?? 0) > 0
-                        ? 'border border-ink/20 text-ink/60 hover:border-red-300 hover:text-red-600'
-                        : 'bg-gold text-blue-deep hover:bg-gold-deep'
-                    }`}
-                    title={(o.priority ?? 0) > 0 ? 'Remover prioridade' : 'Mover para o topo da fila'}
-                  >
-                    {(o.priority ?? 0) > 0 ? 'Remover prioridade' : '▲ Priorizar'}
-                  </button>
+                  <p className="font-bold text-blue-deep">
+                    Total: {brl(o.total)}
+                    {o.paidInFull && <span className="ml-2 text-xs font-semibold text-green-600">Pago integral</span>}
+                    {!o.paidInFull && o.sinalPaid && <span className="ml-2 text-xs font-semibold text-amber-600">Só o sinal</span>}
+                    {!o.sinalPaid && !o.paidInFull && <span className="ml-2 text-xs font-semibold text-red-500">Não pago</span>}
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => deleteOrder(o)}
+                      className="rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    >
+                      Excluir
+                    </button>
+                    <button
+                      onClick={() => setPriority(o)}
+                      className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                        (o.priority ?? 0) > 0
+                          ? 'border border-ink/20 text-ink/60 hover:border-red-300 hover:text-red-600'
+                          : 'bg-gold text-blue-deep hover:bg-gold-deep'
+                      }`}
+                      title={(o.priority ?? 0) > 0 ? 'Remover prioridade' : 'Mover para o topo da fila'}
+                    >
+                      {(o.priority ?? 0) > 0 ? 'Remover prioridade' : '▲ Priorizar'}
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>

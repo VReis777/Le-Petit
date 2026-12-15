@@ -92,7 +92,7 @@ public class DataSeeder implements CommandLineRunner {
                 e.setUnit(s.getUnit());
                 e.setImage(s.getImage());
                 e.setBadge(s.getBadge());
-                e.setQuoteOnly(s.isQuoteOnly());
+                e.setQuoteOnly(s.getQuoteOnly());
                 e.setOrderDeadline(s.getOrderDeadline());
                 repository.save(e);
                 updated++;

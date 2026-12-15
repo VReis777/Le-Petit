@@ -45,13 +45,13 @@ public class Order {
 
     private String trackingCode;
 
-    /** Sinal de 50% confirmado pela Flávia. */
+    /** Sinal de 50% confirmado pela Flávia. Null no banco = não pago. */
     @Builder.Default
-    private boolean sinalPaid = false;
+    private Boolean sinalPaid = false;
 
-    /** Pedido pago integralmente. */
+    /** Pedido pago integralmente. Null no banco = não pago. */
     @Builder.Default
-    private boolean paidInFull = false;
+    private Boolean paidInFull = false;
 
     /** Prioridade manual definida pelo admin (0 = normal). */
     @Builder.Default
@@ -70,6 +70,8 @@ public class Order {
         if (createdAt == null) createdAt = Instant.now();
         if (status == null) status = Status.RECEBIDO;
         if (priority == null) priority = 0;
+        if (sinalPaid == null) sinalPaid = false;
+        if (paidInFull == null) paidInFull = false;
     }
 
     @Embeddable

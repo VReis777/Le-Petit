@@ -15,7 +15,7 @@ public class ProductService {
 
     /** Catálogo público: apenas produtos ativos. */
     public List<Product> findActive() {
-        return repository.findByActiveTrue();
+        return repository.findVisible();
     }
 
     public List<Product> findAll() {
@@ -28,6 +28,8 @@ public class ProductService {
     }
 
     public Product save(Product p) {
+        if (p.getActive() == null) p.setActive(true);
+        if (p.getQuoteOnly() == null) p.setQuoteOnly(false);
         if (p.getId() == null || p.getId().isBlank()) {
             p.setId(generateId(p.getName()));
         }

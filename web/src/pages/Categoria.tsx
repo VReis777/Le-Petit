@@ -1,22 +1,19 @@
 import { Link, useParams } from 'react-router-dom'
-import { menu, orderLink } from '../data/site'
-import { productsByCategory, productsBySubcategory } from '../data/products'
+import { orderLink } from '../data/site'
+import { useCatalog, categoryLabel, subcategoryLabel } from '../lib/catalog'
 import ProductCard from '../components/ProductCard'
 
-/** Página genérica de categoria/subcategoria — todas as rotas do menu caem aqui. */
+/** Página genérica de categoria/subcategoria — categorias vêm do catálogo. */
 export default function Categoria() {
   const { category, subcategory } = useParams<{ category: string; subcategory?: string }>()
+  const { categories, productsBySubcategory } = useCatalog()
 
-  const top = menu.find((m) => m.to === `/${category}`)
-  const label = decodeURIComponent(category ?? '')
-  const catLabel = top?.label ?? label.charAt(0).toUpperCase() + label.slice(1)
-  const subLabel = subcategory
-    ? top?.children?.find((c) => c.to.endsWith(`/${subcategory}`))?.label ?? subcategory
-    : null
+  const cat = categories.find((c) => c.slug === category)
+  const catLabel = cat?.label ?? categoryLabel(category ?? '')
+  const sub = cat?.subcategories.find((s) => s.slug === subcategory)
+  const subLabel = sub?.label ?? (subcategory ? subcategoryLabel(subcategory) : null)
 
-  const items = subcategory
-    ? productsBySubcategory(category ?? '', subcategory)
-    : productsByCategory(category ?? '')
+  const items = productsBySubcategory(category ?? '', subcategory)
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
@@ -39,7 +36,7 @@ export default function Categoria() {
         {items.length} produto{items.length !== 1 ? 's' : ''} — encomendas sob consulta pela Le Petit.
       </p>
 
-      {top?.children && !subcategory && (
+      {cat && cat.subcategories.length > 0 && !subcategory && (
         <div className="mt-6 flex flex-wrap gap-2">
           <Link
             to={`/${category}`}
@@ -47,10 +44,10 @@ export default function Categoria() {
           >
             Todos
           </Link>
-          {top.children.map((c) => (
+          {cat.subcategories.map((c) => (
             <Link
-              key={c.to}
-              to={c.to}
+              key={c.slug}
+              to={`/${category}/${c.slug}`}
               className="rounded-full border border-ink/15 bg-white px-4 py-1.5 text-sm font-medium text-ink/70 hover:border-gold/60 hover:text-blue-deep"
             >
               {c.label}

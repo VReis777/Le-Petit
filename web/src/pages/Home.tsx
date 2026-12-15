@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getProduct, products, type Product } from '../data/products'
-import { menu, store, orderLink } from '../data/site'
+import { type Product } from '../data/products'
+import { store, orderLink } from '../data/site'
+import { useCatalog } from '../lib/catalog'
 import ProductCard from '../components/ProductCard'
 
 const DEADLINE = new Date('2026-12-22T23:59:59-03:00')
@@ -43,12 +44,14 @@ function DeadlineBanner() {
 }
 
 function RecentRail() {
+  const { getProduct } = useCatalog()
   const [recent, setRecent] = useState<Product[]>([])
   useEffect(() => {
     try {
       const ids: string[] = JSON.parse(localStorage.getItem('lepetit_recent') ?? '[]')
       setRecent(ids.map(getProduct).filter((p): p is Product => !!p))
     } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   if (recent.length === 0) return null
   return (
@@ -66,8 +69,12 @@ function RecentRail() {
 }
 
 export default function Home() {
+  const { products, categories } = useCatalog()
   const featured = products.filter((p) => p.category === 'natal').slice(0, 8)
-  const categories = menu.filter((m) => m.to !== '/' && m.to !== '/como-encomendar')
+  const cats = categories.map((c) => ({
+    label: c.label,
+    to: c.slug === 'natal' ? '/natal' : `/${c.slug}`,
+  }))
 
   return (
     <div>
@@ -128,7 +135,7 @@ export default function Home() {
         <h2 className="mb-2 font-display text-3xl font-bold text-blue-deep">O que você procura?</h2>
         <p className="mb-8 text-ink/60">Do café da tarde à ceia de Natal — tudo artesanal.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => (
+          {cats.map((c) => (
             <Link
               key={c.to}
               to={c.to}

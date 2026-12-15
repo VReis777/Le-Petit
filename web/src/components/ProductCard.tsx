@@ -8,6 +8,8 @@ export default function ProductCard({ product }: { product: Product }) {
   const quoteOnly = product.priceFrom === 0
   const expired = isOrderExpired(product)
   const deadline = orderDeadlineOf(product)
+  const outOfStock = product.stock != null && product.stock <= 0
+  const lowStock = product.stock != null && product.stock > 0 && product.stock <= 5
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
@@ -40,10 +42,20 @@ export default function ProductCard({ product }: { product: Product }) {
             Fora do prazo
           </span>
         )}
+        {outOfStock && (
+          <span className="absolute right-3 top-3 rounded-full bg-ink/70 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+            Esgotado
+          </span>
+        )}
       </Link>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display text-lg font-semibold leading-snug">{product.name}</h3>
         <p className="mt-1 line-clamp-2 flex-1 text-sm text-ink/60">{product.description}</p>
+        {product.stock != null && product.stock > 0 && (
+          <p className={`mt-1 text-xs font-semibold ${lowStock ? 'text-red-600' : 'text-ink/50'}`}>
+            {lowStock ? `Últimas ${product.stock} unidades` : `Estoque: ${product.stock}`}
+          </p>
+        )}
         <div className="mt-4 flex items-center justify-between gap-2">
           <p className="text-lg font-bold text-blue-deep">
             {quoteOnly ? 'Sob cotação' : `a partir de ${formatBRL(product.priceFrom)}`}
@@ -51,6 +63,10 @@ export default function ProductCard({ product }: { product: Product }) {
           {expired && !quoteOnly ? (
             <span className="rounded-full bg-ink/15 px-4 py-2 text-sm font-semibold text-ink/50">
               Encomendas encerradas{deadline ? ` (${deadline.split('-').reverse().join('/')})` : ''}
+            </span>
+          ) : outOfStock ? (
+            <span className="rounded-full bg-ink/15 px-4 py-2 text-sm font-semibold text-ink/50">
+              Esgotado
             </span>
           ) : quoteOnly ? (
             <a

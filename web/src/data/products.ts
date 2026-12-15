@@ -1,4 +1,4 @@
-export type CategoryId = 'natal' | 'doces' | 'salgados'
+export type CategoryId = 'natal' | 'doces' | 'salgados' | (string & {})
 
 export interface Product {
   id: string

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatBRL, getProduct, isOrderExpired, orderDeadlineOf } from '../data/products'
+import { formatBRL, isOrderExpired, orderDeadlineOf } from '../data/products'
+import { useCatalog, slugify } from '../lib/catalog'
 import { orderLink } from '../data/site'
 import { useCart } from '../store/CartContext'
 
@@ -16,6 +17,7 @@ function pushRecent(id: string) {
 
 export default function Produto() {
   const { id } = useParams()
+  const { getProduct, loading } = useCatalog()
   const product = getProduct(id ?? '')
   const { add } = useCart()
   const [qty, setQty] = useState(1)
@@ -28,10 +30,14 @@ export default function Produto() {
   if (!product) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-24 text-center">
-        <h1 className="font-display text-3xl font-bold">Produto não encontrado</h1>
-        <Link to="/catalogo" className="mt-4 inline-block text-blue underline">
-          Ver catálogo
-        </Link>
+        <h1 className="font-display text-3xl font-bold">
+          {loading ? 'Carregando...' : 'Produto não encontrado'}
+        </h1>
+        {!loading && (
+          <Link to="/" className="mt-4 inline-block text-blue underline">
+            Ver cardápio
+          </Link>
+        )}
       </div>
     )
   }
@@ -39,10 +45,11 @@ export default function Produto() {
   const quoteOnly = product.priceFrom === 0
   const expired = isOrderExpired(product)
   const deadline = orderDeadlineOf(product)
+  const outOfStock = product.stock != null && product.stock <= 0
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
-      <Link to={`/${product.category}`} className="text-sm text-ink/50 hover:text-blue">
+      <Link to={`/${slugify(product.category)}`} className="text-sm text-ink/50 hover:text-blue">
         ← Voltar à categoria
       </Link>
 
@@ -93,7 +100,14 @@ export default function Produto() {
             </div>
           )}
 
-          {!quoteOnly && !expired && (
+          {outOfStock && !quoteOnly && (
+            <div className="mt-6 rounded-2xl border border-ink/20 bg-cream-dark p-5 text-center">
+              <p className="font-bold text-ink/70">Produto esgotado no momento</p>
+              <p className="mt-1 text-sm text-ink/50">Fale com a Flávia no WhatsApp para encomendas especiais.</p>
+            </div>
+          )}
+
+          {!quoteOnly && !expired && !outOfStock && (
             <div className="mt-6 space-y-4">
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold">Quantidade</span>

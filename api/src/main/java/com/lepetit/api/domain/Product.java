@@ -29,15 +29,15 @@ public class Product {
     private String badge;
 
     @Column(name = "is_quote_only")
-    private boolean quoteOnly;
+    private Boolean quoteOnly;
 
     private String subcategory;
 
     private String image;
 
-    /** Visível no site quando true. */
+    /** Visível no site quando true. Null no banco = visível. */
     @Builder.Default
-    private boolean active = true;
+    private Boolean active = true;
 
     /** null = sem limite de estoque. */
     private Integer stock;
