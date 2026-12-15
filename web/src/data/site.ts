@@ -28,9 +28,7 @@ export const store = {
   tagline: 'Doces & salgados artesanais',
   city: 'Petrópolis · RJ',
   instagram: 'https://www.instagram.com/lepetit1510/',
-  // TODO: preencher o WhatsApp da Flávia quando ela passar o número.
-  // Enquanto vazio, os botões de pedido caem no Instagram.
-  whatsapp: '',
+  whatsapp: '5524992810003',
   pickupAddress: 'Estrada da Saudade, Petrópolis/RJ',
 }
 
