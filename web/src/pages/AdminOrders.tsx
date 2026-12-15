@@ -36,6 +36,13 @@ interface Visits {
   byDay: { date: string; count: number }[]
 }
 
+interface PanelUser {
+  id: number
+  email: string
+  role: string
+  createdAt: string
+}
+
 const STATUS_LABEL: Record<string, string> = {
   RECEBIDO: 'Recebido',
   SINAL_CONFIRMADO: 'Sinal confirmado',
@@ -49,20 +56,57 @@ const brl = (v: number) => formatBRL(v)
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
-type Tab = 'pedidos' | 'fluxo' | 'visitas'
+type Tab = 'pedidos' | 'fluxo' | 'visitas' | 'usuarios'
 
 export default function AdminOrders() {
   const [tab, setTab] = useState<Tab>('pedidos')
   const [orders, setOrders] = useState<AdminOrder[]>([])
   const [visits, setVisits] = useState<Visits | null>(null)
   const [error, setError] = useState('')
+  const [users, setUsers] = useState<PanelUser[]>([])
+  const [newEmail, setNewEmail] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [newRole, setNewRole] = useState<'ADMIN' | 'CUSTOMER'>('CUSTOMER')
+  const [userMsg, setUserMsg] = useState('')
 
   const load = () => {
     api<AdminOrder[]>('/api/admin/orders').then(setOrders).catch((e) => setError(e.message))
   }
 
+  const loadUsers = () => {
+    api<PanelUser[]>('/api/admin/users').then(setUsers).catch(() => {})
+  }
+
+  const createUser = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setUserMsg('')
+    try {
+      await api('/api/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: newEmail,
+          password: newPassword || undefined,
+          role: newRole,
+        }),
+      })
+      setNewEmail('')
+      setNewPassword('')
+      setUserMsg('Usuário criado com sucesso.')
+      loadUsers()
+    } catch (err) {
+      setUserMsg(err instanceof Error ? err.message : 'Erro ao criar usuário')
+    }
+  }
+
+  const deleteUser = async (id: number) => {
+    if (!window.confirm('Remover este usuário?')) return
+    await api(`/api/admin/users/${id}`, { method: 'DELETE' })
+    loadUsers()
+  }
+
   useEffect(() => {
     load()
+    loadUsers()
     api<Visits>('/api/stats/visits').then(setVisits).catch(() => {})
   }, [])
 
@@ -103,6 +147,7 @@ export default function AdminOrders() {
     { id: 'pedidos', label: `Pedidos (${orders.length})` },
     { id: 'fluxo', label: 'Fluxo de pedidos' },
     { id: 'visitas', label: 'Visitas do site' },
+    { id: 'usuarios', label: 'Usuários' },
   ]
 
   return (
@@ -308,6 +353,75 @@ export default function AdminOrders() {
               Nenhuma visita registrada ainda.
             </p>
           )}
+        </div>
+      )}
+
+      {/* ===== Usuários ===== */}
+      {tab === 'usuarios' && (
+        <div className="mt-6 rounded-2xl border border-ink/10 bg-white p-6">
+          <h2 className="font-display text-xl font-semibold">Usuários</h2>
+          <p className="text-xs text-ink/50">
+            Cadastre o e-mail da Flávia (ou de quem mais for acessar o painel). Senha em branco = <code>senh@123</code>.
+          </p>
+          <form onSubmit={createUser} className="mt-4 flex flex-wrap items-end gap-3">
+            <label className="min-w-52 flex-1">
+              <span className="text-xs font-semibold text-ink/60">E-mail</span>
+              <input
+                type="email"
+                required
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                placeholder="email@exemplo.com"
+                className="mt-1 w-full rounded-xl border border-ink/15 bg-cream px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="w-40">
+              <span className="text-xs font-semibold text-ink/60">Senha (opcional)</span>
+              <input
+                type="text"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="senh@123"
+                className="mt-1 w-full rounded-xl border border-ink/15 bg-cream px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="w-36">
+              <span className="text-xs font-semibold text-ink/60">Tipo</span>
+              <select
+                value={newRole}
+                onChange={(e) => setNewRole(e.target.value as 'ADMIN' | 'CUSTOMER')}
+                className="mt-1 w-full rounded-xl border border-ink/15 bg-cream px-3 py-2 text-sm"
+              >
+                <option value="ADMIN">Admin</option>
+                <option value="CUSTOMER">Cliente</option>
+              </select>
+            </label>
+            <button
+              type="submit"
+              className="rounded-xl bg-blue px-5 py-2 text-sm font-bold text-white hover:bg-blue-deep"
+            >
+              Adicionar
+            </button>
+          </form>
+          {userMsg && <p className="mt-3 text-sm text-ink/70">{userMsg}</p>}
+          <ul className="mt-4 divide-y divide-ink/5">
+            {users.map((u) => (
+              <li key={u.id} className="flex items-center justify-between py-2 text-sm">
+                <span>
+                  {u.email}
+                  <span className="ml-2 rounded-full bg-cream-dark px-2 py-0.5 text-[10px] font-bold uppercase text-ink/60">
+                    {u.role === 'ADMIN' ? 'Admin' : 'Cliente'}
+                  </span>
+                </span>
+                <button
+                  onClick={() => deleteUser(u.id)}
+                  className="text-xs text-red-600 hover:underline"
+                >
+                  remover
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
