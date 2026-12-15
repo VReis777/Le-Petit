@@ -18,10 +18,13 @@ public class UserSeeder implements CommandLineRunner {
     private final UserRepository users;
     private final PasswordEncoder encoder;
 
-    @Value("${LEPETIT_ADMIN_EMAIL:admin@lepetit.local}")
+    // TODO(pós-presente): quando criarmos o e-mail oficial da Le Petit,
+    // implementar envio de e-mail de redefinição de senha e voltar
+    // mustChangePassword=true para novos usuários.
+    @Value("${LEPETIT_ADMIN_EMAIL:h.reis777@gmail.com}")
     private String adminEmail;
 
-    @Value("${LEPETIT_ADMIN_PASSWORD:senha@123}")
+    @Value("${LEPETIT_ADMIN_PASSWORD:senh@123}")
     private String adminPassword;
 
     @Override
@@ -34,10 +37,10 @@ public class UserSeeder implements CommandLineRunner {
                             .email(adminEmail)
                             .passwordHash(encoder.encode(adminPassword))
                             .role(User.Role.ADMIN)
-                            .mustChangePassword(true)
+                            .mustChangePassword(false)
                             .build();
                     users.save(admin);
-                    log.info("Admin inicial criado: {} (troca de senha obrigatória no 1º login)", adminEmail);
+                    log.info("Admin inicial criado: {} (senha inicial — troca de senha pendente de e-mail)", adminEmail);
                 });
     }
 }

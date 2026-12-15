@@ -1,10 +1,15 @@
 package com.lepetit.api.web;
 
 import com.lepetit.api.domain.Order;
+import com.lepetit.api.domain.User;
 import com.lepetit.api.repository.OrderRepository;
+import com.lepetit.api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -17,8 +22,62 @@ import java.util.stream.Collectors;
 public class AdminController {
 
     private final OrderRepository orders;
+    private final UserRepository users;
+    private final PasswordEncoder encoder;
 
     public record OrderPatch(String status, String trackingCode) {}
+
+    // ---------- Usuários (admin cadastra e-mail da Flávia etc.) ----------
+
+    public record UserRequest(String email, String password, String role) {}
+
+    @GetMapping("/users")
+    public List<Map<String, Object>> listUsers() {
+        return users.findAll().stream().map(u -> Map.<String, Object>of(
+                "id", u.getId(),
+                "email", u.getEmail(),
+                "role", u.getRole().name(),
+                "createdAt", u.getCreatedAt().toString()
+        )).toList();
+    }
+
+    @PostMapping("/users")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> createUser(@RequestBody UserRequest req) {
+        if (req.email() == null || !req.email().contains("@")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail inválido");
+        }
+        if (users.findByEmailIgnoreCase(req.email()).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
+        }
+        String password = (req.password() == null || req.password().isBlank())
+                ? "senh@123" : req.password();
+        if (password.length() < 8) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha deve ter ao menos 8 caracteres");
+        }
+        User.Role role;
+        try {
+            role = User.Role.valueOf((req.role() == null ? "CUSTOMER" : req.role()).toUpperCase());
+        } catch (IllegalArgumentException e) {
+            role = User.Role.CUSTOMER;
+        }
+        // TODO(pós-presente): enviar e-mail com senha inicial / link de troca
+        // quando o e-mail oficial da Le Petit existir.
+        User u = User.builder()
+                .email(req.email().toLowerCase().trim())
+                .passwordHash(encoder.encode(password))
+                .role(role)
+                .mustChangePassword(false)
+                .build();
+        users.save(u);
+        return Map.of("id", u.getId(), "email", u.getEmail(), "role", u.getRole().name());
+    }
+
+    @DeleteMapping("/users/{id}")
+    public Map<String, String> deleteUser(@PathVariable Long id) {
+        users.deleteById(id);
+        return Map.of("status", "ok");
+    }
 
     @GetMapping("/dashboard")
     public Map<String, Object> dashboard(
