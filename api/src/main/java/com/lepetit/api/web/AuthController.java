@@ -59,8 +59,8 @@ public class AuthController {
 
         String current = body.get("currentPassword");
         String next = body.get("newPassword");
-        if (next == null || next.length() < 8) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nova senha deve ter ao menos 8 caracteres");
+        if (next == null || next.length() < 6) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nova senha deve ter ao menos 6 caracteres");
         }
         if (!encoder.matches(current, user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha atual incorreta");

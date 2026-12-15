@@ -53,7 +53,7 @@ export default function TrocarSenha() {
           <form onSubmit={submit} className="mt-6 space-y-4">
             <PasswordInput required placeholder="Senha atual" value={form.current}
               onChange={(v) => setForm({ ...form, current: v })} className={field} />
-            <PasswordInput required minLength={8} placeholder="Nova senha (mín. 8 caracteres)" value={form.next}
+            <PasswordInput required minLength={6} placeholder="Nova senha (mín. 6 caracteres)" value={form.next}
               onChange={(v) => setForm({ ...form, next: v })} className={field} />
             <PasswordInput required placeholder="Confirmar nova senha" value={form.confirm}
               onChange={(v) => setForm({ ...form, confirm: v })} className={field} />
