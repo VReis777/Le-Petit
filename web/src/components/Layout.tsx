@@ -119,6 +119,9 @@ function Sidebar({ open, onClose, menu }: { open: boolean; onClose: () => void; 
           >
             @lepetit1510
           </a>
+          <a href={`mailto:${store.email}`} className="mt-1 block text-cream/60 hover:text-gold">
+            {store.email}
+          </a>
         </div>
       </aside>
     </>

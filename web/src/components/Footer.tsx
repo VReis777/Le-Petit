@@ -19,6 +19,7 @@ export default function Footer() {
           <ul className="space-y-2 text-cream/80">
             <li>Retirada: Estrada da Saudade, Petrópolis/RJ</li>
             <li>Instagram: <a href={store.instagram} target="_blank" rel="noreferrer" className="text-gold hover:underline">@lepetit1510</a></li>
+            <li>E-mail: <a href={`mailto:${store.email}`} className="text-gold hover:underline">{store.email}</a></li>
             <li>Sinal de 50% para garantir seu pedido</li>
           </ul>
         </div>

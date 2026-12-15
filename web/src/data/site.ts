@@ -29,6 +29,7 @@ export const store = {
   city: 'Petrópolis · RJ',
   instagram: 'https://www.instagram.com/lepetit1510/',
   whatsapp: '5524992810003',
+  email: 'lepetitflavia@gmail.com',
   pickupAddress: 'Estrada da Saudade, Petrópolis/RJ',
 }
 
