@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { menu, store } from '../data/site'
 import { useAuth } from '../store/AuthContext'
 import { useCart } from '../store/CartContext'
@@ -158,6 +158,17 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+
+  // registra visita por página (1x/dia por IP no backend)
+  useEffect(() => {
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: location.pathname }),
+    }).catch(() => {})
+  }, [location.pathname])
+
   return (
     <div className="flex min-h-screen bg-cream">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />

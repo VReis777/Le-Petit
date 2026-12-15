@@ -11,6 +11,21 @@ export interface Product {
   image?: string
   badge?: string
   quoteOnly?: boolean
+  /** Último dia para encomendar (YYYY-MM-DD). Natal = 22/12; empadão = 21/12. */
+  orderDeadline?: string
+}
+
+/** Data limite de encomenda do produto (Natal tem prazo padrão de 22/12). */
+export function orderDeadlineOf(p: Product): string | undefined {
+  return p.orderDeadline ?? (p.category === 'natal' ? '2026-12-22' : undefined)
+}
+
+/** true quando já passou do prazo de encomenda do produto. */
+export function isOrderExpired(p: Product): boolean {
+  const d = orderDeadlineOf(p)
+  if (!d) return false
+  const [y, m, day] = d.split('-').map(Number)
+  return new Date() > new Date(y, m - 1, day, 23, 59, 59)
 }
 
 const SABORES_BOLO =
@@ -146,6 +161,7 @@ export const products: Product[] = [
     unit: 'marmita individual',
     image: '/img/natal-4.jpg',
     badge: 'Encomenda até 21/12',
+    orderDeadline: '2026-12-21',
   },
   {
     id: 'empadao-3',
@@ -157,6 +173,7 @@ export const products: Product[] = [
     unit: '3 porções',
     image: '/img/natal-4.jpg',
     badge: 'Encomenda até 21/12',
+    orderDeadline: '2026-12-21',
   },
   {
     id: 'empadao-6',
@@ -168,6 +185,7 @@ export const products: Product[] = [
     unit: '6 porções',
     image: '/img/natal-4.jpg',
     badge: 'Encomenda até 21/12',
+    orderDeadline: '2026-12-21',
   },
   {
     id: 'empadao-10',
@@ -179,6 +197,7 @@ export const products: Product[] = [
     unit: '10 porções',
     image: '/img/natal-4.jpg',
     badge: 'Encomenda até 21/12',
+    orderDeadline: '2026-12-21',
   },
   {
     id: 'empadao-15',
@@ -190,6 +209,7 @@ export const products: Product[] = [
     unit: '15 porções',
     image: '/img/natal-4.jpg',
     badge: 'Encomenda até 21/12',
+    orderDeadline: '2026-12-21',
   },
 ]
 

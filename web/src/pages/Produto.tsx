@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatBRL, getProduct } from '../data/products'
+import { formatBRL, getProduct, isOrderExpired, orderDeadlineOf } from '../data/products'
 import { orderLink } from '../data/site'
 import { useCart } from '../store/CartContext'
 
@@ -37,6 +37,8 @@ export default function Produto() {
   }
 
   const quoteOnly = product.priceFrom === 0
+  const expired = isOrderExpired(product)
+  const deadline = orderDeadlineOf(product)
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
@@ -81,7 +83,17 @@ export default function Produto() {
             </p>
           </div>
 
-          {!quoteOnly && (
+          {expired && (
+            <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-center">
+              <p className="font-bold text-red-700">Encomendas encerradas</p>
+              <p className="mt-1 text-sm text-red-600">
+                O prazo para encomendar este produto era {deadline?.split('-').reverse().join('/')}.{' '}
+                Para outras encomendas, fale com a Flávia no WhatsApp.
+              </p>
+            </div>
+          )}
+
+          {!quoteOnly && !expired && (
             <div className="mt-6 space-y-4">
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold">Quantidade</span>

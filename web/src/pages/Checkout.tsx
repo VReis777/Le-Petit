@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../store/CartContext'
-import { formatBRL } from '../data/products'
+import { formatBRL, isOrderExpired, orderDeadlineOf } from '../data/products'
 import { orderLink, store } from '../data/site'
 import { createOrder, loadOrders, normalizeStatus, type Order, type OrderStatus } from '../lib/orders'
 import { api } from '../lib/api'
@@ -81,6 +81,7 @@ export default function Checkout() {
   }
 
   const sinal = total * SINAL
+  const expiredItems = items.filter((it) => isOrderExpired(it.product))
   const field =
     'w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-blue'
 
@@ -197,9 +198,24 @@ export default function Checkout() {
                 <span>Sinal de 50% (Pix)</span><span className="font-semibold text-blue-deep">{formatBRL(sinal)}</span>
               </div>
             </div>
+            {expiredItems.length > 0 && (
+              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                <p className="font-bold">Fora do prazo de encomenda:</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {expiredItems.map((it) => (
+                    <li key={it.product.id}>
+                      {it.product.name} — prazo encerrado em{' '}
+                      {orderDeadlineOf(it.product)?.split('-').reverse().join('/')}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2">Remova esses itens do carrinho para continuar.</p>
+              </div>
+            )}
             <button
               onClick={submit}
-              className="mt-6 w-full rounded-full bg-gold py-4 font-bold text-blue-deep transition hover:bg-gold-soft"
+              disabled={expiredItems.length > 0}
+              className="mt-6 w-full rounded-full bg-gold py-4 font-bold text-blue-deep transition hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-50"
             >
               Criar pedido e enviar pelo WhatsApp
             </button>

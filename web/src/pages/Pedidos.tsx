@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatBRL } from '../data/products'
 import { api } from '../lib/api'
+import { useAuth } from '../store/AuthContext'
+import AdminOrders from './AdminOrders'
 import {
   loadOrders,
   normalizeStatus,
@@ -91,6 +93,8 @@ function OrderCard({ order }: { order: Order }) {
 }
 
 export default function Pedidos() {
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'ADMIN'
   const [orders, setOrders] = useState<Order[]>([])
 
   useEffect(() => {
@@ -107,6 +111,8 @@ export default function Pedidos() {
         .catch(() => {})
     })
   }, [])
+
+  if (isAdmin) return <AdminOrders />
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">

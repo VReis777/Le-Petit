@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../store/AuthContext'
+import PasswordInput from '../components/PasswordInput'
 
 export default function TrocarSenha() {
   const { user, refreshUser, logout } = useAuth()
@@ -50,12 +51,12 @@ export default function TrocarSenha() {
           </p>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4">
-            <input type="password" required placeholder="Senha atual" value={form.current}
-              onChange={(e) => setForm({ ...form, current: e.target.value })} className={field} />
-            <input type="password" required minLength={8} placeholder="Nova senha (mín. 8 caracteres)" value={form.next}
-              onChange={(e) => setForm({ ...form, next: e.target.value })} className={field} />
-            <input type="password" required placeholder="Confirmar nova senha" value={form.confirm}
-              onChange={(e) => setForm({ ...form, confirm: e.target.value })} className={field} />
+            <PasswordInput required placeholder="Senha atual" value={form.current}
+              onChange={(v) => setForm({ ...form, current: v })} className={field} />
+            <PasswordInput required minLength={8} placeholder="Nova senha (mín. 8 caracteres)" value={form.next}
+              onChange={(v) => setForm({ ...form, next: v })} className={field} />
+            <PasswordInput required placeholder="Confirmar nova senha" value={form.confirm}
+              onChange={(v) => setForm({ ...form, confirm: v })} className={field} />
             {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <button type="submit"
               className="w-full rounded-full bg-blue-deep py-3.5 font-bold text-cream hover:bg-blue">

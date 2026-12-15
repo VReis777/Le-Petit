@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../store/AuthContext'
 import { ApiError } from '../lib/api'
+import PasswordInput from '../components/PasswordInput'
 
 export default function Login() {
   const { login } = useAuth()
@@ -19,7 +20,7 @@ export default function Login() {
       if (user.mustChangePassword) {
         navigate('/trocar-senha')
       } else if (user.role === 'ADMIN') {
-        navigate('/admin')
+        navigate('/pedidos')
       } else {
         navigate('/')
       }
@@ -50,12 +51,11 @@ export default function Login() {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             className={field}
           />
-          <input
-            type="password"
+          <PasswordInput
             required
             placeholder="Senha"
             value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            onChange={(v) => setForm({ ...form, password: v })}
             className={field}
           />
           {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}

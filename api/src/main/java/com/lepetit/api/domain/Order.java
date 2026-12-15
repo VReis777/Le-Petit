@@ -45,6 +45,10 @@ public class Order {
 
     private String trackingCode;
 
+    /** Prioridade manual definida pelo admin (0 = normal). */
+    @Builder.Default
+    private Integer priority = 0;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -57,6 +61,7 @@ public class Order {
     void prePersist() {
         if (createdAt == null) createdAt = Instant.now();
         if (status == null) status = Status.RECEBIDO;
+        if (priority == null) priority = 0;
     }
 
     @Embeddable

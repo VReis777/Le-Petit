@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
-import { formatBRL, type Product } from '../data/products'
+import { formatBRL, isOrderExpired, orderDeadlineOf, type Product } from '../data/products'
 import { orderLink } from '../data/site'
 import { useCart } from '../store/CartContext'
 
 export default function ProductCard({ product }: { product: Product }) {
   const { add } = useCart()
   const quoteOnly = product.priceFrom === 0
+  const expired = isOrderExpired(product)
+  const deadline = orderDeadlineOf(product)
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
@@ -33,6 +35,11 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.badge}
           </span>
         )}
+        {expired && (
+          <span className="absolute right-3 top-3 rounded-full bg-red-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+            Fora do prazo
+          </span>
+        )}
       </Link>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display text-lg font-semibold leading-snug">{product.name}</h3>
@@ -41,7 +48,11 @@ export default function ProductCard({ product }: { product: Product }) {
           <p className="text-lg font-bold text-blue-deep">
             {quoteOnly ? 'Sob cotação' : `a partir de ${formatBRL(product.priceFrom)}`}
           </p>
-          {quoteOnly ? (
+          {expired && !quoteOnly ? (
+            <span className="rounded-full bg-ink/15 px-4 py-2 text-sm font-semibold text-ink/50">
+              Encomendas encerradas{deadline ? ` (${deadline.split('-').reverse().join('/')})` : ''}
+            </span>
+          ) : quoteOnly ? (
             <a
               href={orderLink(`Olá! Vim pelo site da Le Petit e quero encomendar: ${product.name}`)}
               target="_blank"

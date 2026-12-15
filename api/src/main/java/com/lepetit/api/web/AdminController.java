@@ -121,6 +121,25 @@ public class AdminController {
         return result;
     }
 
+    /** Todos os pedidos para o painel: prioridade primeiro, depois quem pediu antes. */
+    @GetMapping("/orders")
+    public List<Order> listOrders() {
+        return orders.findAll().stream()
+                .sorted(Comparator
+                        .comparing((Order o) -> o.getPriority() != null ? o.getPriority() : 0).reversed()
+                        .thenComparing(Order::getCreatedAt))
+                .toList();
+    }
+
+    /** Sobe/desce a prioridade manual de um pedido (0 = volta à ordem normal). */
+    @PatchMapping("/orders/{code}/priority")
+    public Order updatePriority(@PathVariable String code, @RequestBody Map<String, Integer> body) {
+        Order o = orders.findByCode(code)
+                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado: " + code));
+        o.setPriority(body.getOrDefault("priority", 0));
+        return orders.save(o);
+    }
+
     @PatchMapping("/orders/{code}/status")
     public Order updateStatus(@PathVariable String code, @RequestBody OrderPatch patch) {
         Order o = orders.findByCode(code)
@@ -141,6 +160,7 @@ public class AdminController {
         m.put("total", o.getTotal());
         m.put("shipping", o.getShipping());
         m.put("trackingCode", o.getTrackingCode());
+        m.put("priority", o.getPriority());
         m.put("itemsCount", o.getItems().stream().mapToInt(Order.OrderItem::getQty).sum());
         m.put("createdAt", o.getCreatedAt().toString());
         return m;
