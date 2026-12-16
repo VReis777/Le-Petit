@@ -294,6 +294,29 @@ export default function AdminCatalog() {
                   <input className={field} value={form.images} placeholder="/img/acervo/bem-casado-2.jpg, /img/acervo/bem-casado-preparo.jpg"
                     onChange={(e) => setForm({ ...form, images: e.target.value })} />
                 </label>
+                {[form.image, ...form.images.split(',')]
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .length > 0 && (
+                  <div className="sm:col-span-2">
+                    <span className="text-xs font-semibold text-ink/60">Pré-visualização (como o cliente verá)</span>
+                    <div className="mt-1 flex gap-2 overflow-x-auto pb-1">
+                      {[form.image, ...form.images.split(',')]
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                        .map((src, i) => (
+                          <div key={i} className="relative shrink-0">
+                            <img src={src} alt="" className="h-20 w-20 rounded-xl border border-ink/10 object-cover" />
+                            {i === 0 && (
+                              <span className="absolute bottom-1 left-1 rounded bg-blue-deep px-1.5 py-0.5 text-[9px] font-bold text-cream">
+                                CAPA
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
                 <label>
                   <span className="text-xs font-semibold text-ink/60">Selo (badge)</span>
                   <input className={field} value={form.badge} placeholder="Especial Natal"
