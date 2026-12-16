@@ -32,8 +32,18 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-cream/10 py-4 text-center text-xs text-cream/50">
-        © {new Date().getFullYear()} Le Petit — Todos os direitos reservados.
+      <div className="relative overflow-hidden border-t border-cream/10 py-4">
+        <img
+          src="/img/logo-victor.png"
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 opacity-[0.07]"
+        />
+        <p className="relative text-center text-xs text-cream/50">
+          © {new Date().getFullYear()} Le Petit — Todos os direitos reservados.
+          <span className="mx-2 text-cream/20">|</span>
+          Site projetado por <span className="font-semibold text-gold/70">Victor Hugo Tavares</span>
+        </p>
       </div>
     </footer>
   )
