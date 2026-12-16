@@ -1,0 +1,65 @@
+name: Backup diário do banco
+
+# Todo dia baixa um dump do Postgres (Supabase) e envia por e-mail via Brevo.
+# Secrets necessários (repo → Settings → Secrets and variables → Actions → Secrets):
+#   DB_HOST   = aws-0-us-west-2.pooler.supabase.com
+#   DB_PORT   = 5432
+#   DB_USER   = postgres.zvznavadrzkykeombnwi
+#   DB_PASS   = senha do banco
+#   DB_NAME   = postgres
+#   BREVO_LOGIN     = e-mail da conta Brevo da Flávia
+#   BREVO_SMTP_KEY  = chave SMTP gerada em Brevo → SMTP & API → SMTP
+#   BACKUP_TO       = lepetitflavia@gmail.com
+on:
+  schedule:
+    - cron: '0 11 * * *' # todo dia às 8h (horário de Brasília)
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump do banco
+        env:
+          PGPASSWORD: ${{ secrets.DB_PASS }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          pg_dump -h "$DB_HOST" -p "${DB_PORT:-5432}" -U "$DB_USER" -d "$DB_NAME" \
+            --no-owner --no-privileges -f lepetit-backup.sql
+          gzip -9 lepetit-backup.sql
+          ls -lh lepetit-backup.sql.gz
+
+      - name: Envia backup por e-mail (Brevo SMTP)
+        env:
+          BREVO_LOGIN: ${{ secrets.BREVO_LOGIN }}
+          BREVO_SMTP_KEY: ${{ secrets.BREVO_SMTP_KEY }}
+          BACKUP_TO: ${{ secrets.BACKUP_TO }}
+        run: |
+          python3 - <<'EOF'
+          import os, smtplib
+          from email.mime.multipart import MIMEMultipart
+          from email.mime.text import MIMEText
+          from email.mime.application import MIMEApplication
+          from datetime import datetime
+
+          path = 'lepetit-backup.sql.gz'
+          msg = MIMEMultipart()
+          msg['Subject'] = f'Backup Le Petit — {datetime.now():%d/%m/%Y}'
+          msg['From'] = os.environ['BREVO_LOGIN']
+          msg['To'] = os.environ['BACKUP_TO']
+          msg.attach(MIMEText('Backup diário automático do banco de dados da Le Petit.\n\nPara restaurar: gunzip lepetit-backup.sql.gz e rodar o SQL no Supabase.', 'plain', 'utf-8'))
+          with open(path, 'rb') as f:
+              part = MIMEApplication(f.read(), _subtype='gzip')
+              part.add_header('Content-Disposition', 'attachment', filename=path)
+              msg.attach(part)
+
+          with smtplib.SMTP('smtp-relay.brevo.com', 587) as s:
+              s.starttls()
+              s.login(os.environ['BREVO_LOGIN'], os.environ['BREVO_SMTP_KEY'])
+              s.send_message(msg)
+          print('Backup enviado para', os.environ['BACKUP_TO'])
+          EOF
