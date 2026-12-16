@@ -9,6 +9,8 @@ export interface Product {
   priceFrom: number
   unit: string
   image?: string
+  /** Fotos extras separadas por vírgula (além da principal em `image`). */
+  images?: string
   badge?: string
   quoteOnly?: boolean
   /** Último dia para encomendar (YYYY-MM-DD). Natal = 22/12; empadão = 21/12. */

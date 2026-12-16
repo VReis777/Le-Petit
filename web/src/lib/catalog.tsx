@@ -63,6 +63,7 @@ function toProduct(p: Record<string, unknown>): Product {
     priceFrom: Number(p.priceFrom ?? 0),
     unit: String(p.unit ?? ''),
     image: p.image ? String(p.image) : undefined,
+    images: p.images ? String(p.images) : undefined,
     badge: p.badge ? String(p.badge) : undefined,
     quoteOnly: Boolean(p.quoteOnly),
     orderDeadline: p.orderDeadline ? String(p.orderDeadline) : undefined,

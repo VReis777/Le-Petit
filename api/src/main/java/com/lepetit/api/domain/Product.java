@@ -35,6 +35,10 @@ public class Product {
 
     private String image;
 
+    /** Fotos extras do produto, separadas por vírgula (ex: /img/a.jpg,/img/b.jpg). */
+    @Column(name = "images", length = 2000)
+    private String images;
+
     /** Visível no site quando true. Null no banco = visível. */
     @Builder.Default
     private Boolean active = true;

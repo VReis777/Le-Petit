@@ -22,6 +22,7 @@ export default function Produto() {
   const { add } = useCart()
   const [qty, setQty] = useState(1)
   const [note, setNote] = useState('')
+  const [photo, setPhoto] = useState(0)
 
   useEffect(() => {
     if (product) pushRecent(product.id)
@@ -47,6 +48,11 @@ export default function Produto() {
   const deadline = orderDeadlineOf(product)
   const outOfStock = product.stock != null && product.stock <= 0
 
+  const photos = [product.image, ...(product.images ?? '').split(',')]
+    .map((s) => s?.trim())
+    .filter((s): s is string => Boolean(s))
+  const currentPhoto = photos[Math.min(photo, photos.length - 1)]
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
       <Link to={`/${slugify(product.category)}`} className="text-sm text-ink/50 hover:text-blue">
@@ -54,10 +60,11 @@ export default function Produto() {
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-gradient-to-br from-blue-soft to-cream-dark">
-          {product.image ? (
-            <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
-          ) : (
+        <div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-gradient-to-br from-blue-soft to-cream-dark">
+            {currentPhoto ? (
+              <img src={currentPhoto} alt={product.name} className="h-full w-full object-cover" />
+            ) : (
             <div className="absolute inset-0 grid place-items-center">
               <span className="font-display text-[10rem] font-bold leading-none text-blue/10">
                 {product.name.charAt(0)}
@@ -68,6 +75,22 @@ export default function Produto() {
             <span className="absolute left-4 top-4 rounded-full bg-gold px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-blue-deep">
               {product.badge}
             </span>
+          )}
+          </div>
+          {photos.length > 1 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {photos.map((src, i) => (
+                <button
+                  key={i}
+                  onClick={() => setPhoto(i)}
+                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                    i === Math.min(photo, photos.length - 1) ? 'border-gold' : 'border-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img src={src} alt={`${product.name} ${i + 1}`} className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
           )}
         </div>
 

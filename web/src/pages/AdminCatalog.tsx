@@ -14,6 +14,7 @@ interface ProductForm {
   priceFrom: string
   unit: string
   image: string
+  images: string
   badge: string
   orderDeadline: string
   stock: string
@@ -23,7 +24,7 @@ interface ProductForm {
 
 const EMPTY: ProductForm = {
   name: '', description: '', category: '', subcategory: '', priceFrom: '',
-  unit: '', image: '', badge: '', orderDeadline: '', stock: '',
+  unit: '', image: '', images: '', badge: '', orderDeadline: '', stock: '',
   active: true, quoteOnly: false,
 }
 
@@ -37,6 +38,7 @@ function toForm(p: Product): ProductForm {
     priceFrom: String(p.priceFrom),
     unit: p.unit,
     image: p.image ?? '',
+    images: p.images ?? '',
     badge: p.badge ?? '',
     orderDeadline: p.orderDeadline ?? '',
     stock: p.stock == null ? '' : String(p.stock),
@@ -69,6 +71,7 @@ export default function AdminCatalog() {
             priceFrom: Number(p.priceFrom ?? 0),
             unit: String(p.unit ?? ''),
             image: p.image ? String(p.image) : undefined,
+            images: p.images ? String(p.images) : undefined,
             badge: p.badge ? String(p.badge) : undefined,
             quoteOnly: Boolean(p.quoteOnly),
             orderDeadline: p.orderDeadline ? String(p.orderDeadline) : undefined,
@@ -127,6 +130,7 @@ export default function AdminCatalog() {
       priceFrom: Number(form.priceFrom) || 0,
       unit: form.unit,
       image: form.image || null,
+      images: form.images || null,
       badge: form.badge || null,
       quoteOnly: form.quoteOnly,
       orderDeadline: form.orderDeadline || null,
@@ -284,6 +288,11 @@ export default function AdminCatalog() {
                   <span className="text-xs font-semibold text-ink/60">Imagem (URL ou /img/...)</span>
                   <input className={field} value={form.image} placeholder="/img/natal-2.jpg ou link"
                     onChange={(e) => setForm({ ...form, image: e.target.value })} />
+                </label>
+                <label className="sm:col-span-2">
+                  <span className="text-xs font-semibold text-ink/60">Fotos extras (separadas por vírgula)</span>
+                  <input className={field} value={form.images} placeholder="/img/acervo/bem-casado-2.jpg, /img/acervo/bem-casado-preparo.jpg"
+                    onChange={(e) => setForm({ ...form, images: e.target.value })} />
                 </label>
                 <label>
                   <span className="text-xs font-semibold text-ink/60">Selo (badge)</span>
